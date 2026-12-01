@@ -23,7 +23,7 @@
 | 7 | 2026年11月12日 | タプル/セット/コレクション | https://github.com/keita-n-ac/ml-ex/blob/main/lec7.ipynb | 
 | 8 | 2026年11月19日 | ライブラリ基礎 | https://github.com/keita-n-ac/ml-ex/blob/main/lec8.ipynb | 
 | 9 | 2026年11月26日 | ライブラリ（グラフ生成） | https://github.com/keita-n-ac/ml-ex/blob/main/lec9.ipynb | 
-| 10 | 2026年12月3日 | ライブラリ（表形式データ） | https://github.com/keita-n-ac/ml-ex/blob/main/lec10.ipynb | 
+| 10 | 2026年12月3日 | ライブラリ（表形式データ） | https://github.com/keita-n-ac/ml-ex/blob/main/lec11.ipynb | 
 | - | 2026年12月10日 | 休講 | - | 
 
 
