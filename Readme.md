@@ -46,7 +46,7 @@
 | 回数 | 日付     | 資料ページ | 
 |---|---------------| ---------------| 
 | 1 | 2026年10月29日 | https://github.com/keita-n-ac/ml-ex/blob/main/2026-repo1.md | 
-| 2 | 2026年12月3日 |  | 
+| 2 | 2026年12月3日 | https://github.com/keita-n-ac/ml-ex/blob/main/2026-repo2.md | 
 
 ## レポート解答例ページ
 | 回数 | 日付     | 資料ページ | 
