@@ -26,7 +26,7 @@
 | 10 | 2026年12月3日 | ライブラリ（表形式データ） | https://github.com/keita-n-ac/ml-ex/blob/main/lec11.ipynb | 
 | - | 2026年12月10日 | 休講 | - | 
 | 11 | 2026年12月17日 | 機械学習（前半） | https://github.com/keita-n-ac/ml-ex/blob/main/lec12.ipynb | 
-| 12 | 2026年12月24日 | 機械学習（後半） |  | 
+| 12 | 2026年12月24日 | 機械学習（後半） | https://github.com/keita-n-ac/ml-ex/blob/main/lec13.ipynb | 
 
 
 
@@ -44,6 +44,7 @@
 | 8 | 2026年11月19日 | ライブラリ基礎 | https://github.com/keita-n-ac/ml-ex/blob/main/ans8.ipynb | 
 | 9 | 2026年11月26日 | ライブラリ（グラフ生成） | https://github.com/keita-n-ac/ml-ex/blob/main/ans9.ipynb | 
 | 10 | 2026年12月3日 | ライブラリ（表形式データ） | https://github.com/keita-n-ac/ml-ex/blob/main/ans11.ipynb | 
+| 11 | 2026年12月17日 | 機械学習（前半） | https://github.com/keita-n-ac/ml-ex/blob/main/ans12.ipynb | 
 
 ## レポートページ
 | 回数 | 日付     | 資料ページ | 
