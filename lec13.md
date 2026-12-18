@@ -217,4 +217,17 @@ X = x.reshape(-1, 1)
 - ``1`` は列数を1にすることを意味する
 - 今回の場合，100個の数値を持つ1次元配列を100行1列の表形式データに変換する
 
+### 多項式回帰に使用する特徴量の作成
+- ``PolynomialFeatures`` を使用することで，元の特徴量から2乗や3乗などの特徴量を作成することができる
+```python
+from sklearn.preprocessing import PolynomialFeatures
+```
+
+- 以下のように記述することで，多項式の次数を指定することができる
+```python
+poly = PolynomialFeatures(degree=2, include_bias=False)
+```
+- ``degree`` は多項式の次数の上限を指定する
+- ``include_bias=False`` は，すべての値が1となる定数項用の列を追加しないことを意味する
+  - 今回は ``LinearRegression`` で切片を求めるため，``False`` とする
 
