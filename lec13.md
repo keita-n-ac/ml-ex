@@ -58,3 +58,163 @@ data["y"] = y
 # データの表示
 print(data)
 ```
+
+### 重回帰モデルの学習
+- 重回帰を行う場合，単回帰と同様に``LinearRegression``を使用する
+
+```python
+from sklearn.linear_model import LinearRegression
+```
+
+- 以下のように記述することで，線形回帰モデルを作成することができる
+```python
+model = LinearRegression()
+```
+
+- 作成したモデルに対して，訓練データを使用して学習を行う
+```python
+model.fit(X_train, y_train)
+```
+
+- 特徴量が複数あるため，それぞれの特徴量に対応する係数が求められる
+- 学習後のモデルから，以下のように係数および切片を取得することができる
+
+```python
+model.coef_
+model.intercept_
+```
+- ``model.coef_`` は各特徴量に対応する係数
+  - ``model.coef_[0]`` は1つ目の特徴量に対応する係数
+  - ``model.coef_[1]`` は2つ目の特徴量に対応する係数
+- ``model.intercept_`` は切片
+
+## 重回帰まとめ
+```python
+# サンプル2: 重回帰モデルの学習および予測
+
+from sklearn.datasets import make_regression
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LinearRegression
+from sklearn.metrics import mean_squared_error
+
+# 重回帰用の自作データの作成
+X, y = make_regression(
+    random_state=3,  # シードを3
+    n_features=2,    # 特徴量を2つ
+    noise=10,        # ノイズの度合いを10
+    n_samples=100,   # データ数を100
+)
+
+# テストデータが25%になるように分割する
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.25, random_state=0
+)
+
+# 線形回帰モデルの作成
+model = LinearRegression()
+
+# 訓練データを使用して学習する
+model.fit(X_train, y_train)
+
+# 係数および切片の出力
+print(model.coef_[0])
+print(model.coef_[1])
+print(model.intercept_)
+
+# テストデータを使用して予測する
+y_pred = model.predict(X_test)
+
+# 平均二乗誤差の出力
+print(mean_squared_error(y_test, y_pred))
+```
+
+2. 多項式回帰
+- 特徴量の2乗や3乗などを使用して，データの傾向を多項式で表現する教師あり学習の方法
+- これまでに学習した単回帰では，データの傾向を直線で表現していた
+- データによっては，直線でデータの傾向を表現することが難しい場合がある
+- 多項式回帰を使用することで，データの傾向を曲線で表現することができる
+- 例えば，気温とアイスクリームの販売数の関係や，商品の販売価格と売上金額の関係などを分析する場合に使用することができる
+- 1次式の場合: $`y = ax + b`$
+- 2次式の場合: $`y = ax^2 + bx + c`$
+- 3次式の場合: $`y = ax^3 + bx^2 + cx + d`$
+- 4次式の場合: $`y = ax^4 + bx^3 + cx^2 + dx + e`$
+- 多項式に含まれる $`x`$の指数のうち，最も大きいものを「次数」とよぶ（係数が0の項を除く）
+- 次数を大きくすることで，より複雑な曲線を表現することができる
+- 次数を大きくしすぎると，訓練データに含まれるノイズまで学習してしまい，未知のデータに対する予測精度が低下する場合がある
+  - このような現象を「過学習」とよぶ
+## 多項式回帰用の自作データの作成
+- 今回は ``numpy`` を使用して，2次式に基づいた自作データを作成する
+- ``np.linspace()`` を使用することで，指定した範囲内に等間隔に並んだ数値を作成することができる
+```python
+変数 = np.linspace(開始値, 終了値, データ数)
+```
+- 例えば，以下のように記述する
+```
+x = np.linspace(0, 10, 6)
+```
+- 変数``x`` には以下の6個の数値が代入される
+```python
+[0. 2. 4. 6. 8. 10.]
+```
+
+### ノイズの作成
+- 実際に取得したデータには，測定誤差や個人差などによるばらつきが含まれることが多い
+- 今回は乱数を使用して，データにばらつきを加える
+- 以下のように記述することで，乱数のシードを固定することができる
+```python
+rng = np.random.default_rng(シード)
+```
+- 以下のように記述することで，正規分布に従う乱数を作成することができる
+```python
+変数 = rng.normal(平均, 標準偏差, データ数)
+```
+
+- 例えば，平均を0，標準偏差を1，データ数を100とする場合
+```python
+noise = rng.normal(0, 1, 100)
+```
+
+- 以下の式に基づいて，目的変数の値を作成する
+  - $`y=x^2+ノイズ`$
+
+```python
+y = x**2 + noise
+```
+
+### ここまでのまとめ
+```python
+# サンプル3: 多項式回帰用の自作データの作成
+
+import numpy as np
+import matplotlib.pyplot as plt
+
+# 乱数のシードを3に固定する
+rng = np.random.default_rng(3)
+
+# -3から3までの範囲で100個の数値を作成する
+x = np.linspace(-3, 3, 100)
+
+# 平均0，標準偏差1のノイズを100個作成する
+noise = rng.normal(0, 1, 100)
+
+# 目的変数の作成
+y = x**2 + noise
+
+# 自作データの可視化
+plt.scatter(x, y)
+plt.show()
+```
+
+### 特徴量データの変換
+- ``scikit-learn``で学習を行う場合，特徴量データを基本的に表形式データで用意する必要がある
+- ``np.linspace()`` で作成したデータはリスト構造であるため，``reshape()`` を使用して表形式データに変換する
+
+```python
+X = x.reshape(-1, 1)
+```
+
+- ``-1`` はデータ数に応じて行数を自動的に決定することを意味する
+- ``1`` は列数を1にすることを意味する
+- 今回の場合，100個の数値を持つ1次元配列を100行1列の表形式データに変換する
+
+
