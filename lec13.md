@@ -237,12 +237,135 @@ X_poly = poly.fit_transform(X)
 ```
 
 - 例えば，元の特徴量が以下のような場合
+
 | $`x`$ |
-|---|
+| ---- |
 | 1 |
 | 2 |
 | 3 |
 | 4 |
 | 5 |
 
+- ``degree=2`` とした場合
 
+| $`x`$ | $`x^2`$ |
+|---|---|
+| 1 | 1 |
+| 2 | 4 |
+| 3 | 9 |
+| 4 | 16 |
+| 5 | 25 |
+
+- ``degree=3`` とした場合
+
+| $`x`$ | $`x^2`$ | $`x^3`$ |
+|---|---|---|
+| 1 | 1 | 1 |
+| 2 | 4 | 8 |
+| 3 | 9 | 27 |
+| 4 | 16 | 64 |
+| 5 | 25 | 125 |
+
+- 作成した複数の特徴量を使用して，重回帰と同様の方法で学習を行うことで，多項式回帰を実行することができる
+
+```python
+# サンプル4: 多項式回帰モデルの学習および可視化
+
+import numpy as np
+import matplotlib.pyplot as plt
+from sklearn.preprocessing import PolynomialFeatures
+from sklearn.linear_model import LinearRegression
+
+# 多項式回帰用の自作データの作成
+rng = np.random.default_rng(3)
+x = np.linspace(-3, 3, 100)
+noise = rng.normal(0, 1, 100)
+y = x**2 + noise
+
+# 1次元配列を2次元配列に変換する
+X = x.reshape(-1, 1)
+
+# 2次式に対応する特徴量の作成
+poly = PolynomialFeatures(degree=2, include_bias=False)
+X_poly = poly.fit_transform(X)
+
+# 線形回帰モデルの作成
+model = LinearRegression()
+
+# 変換した特徴量を使用して学習する
+model.fit(X_poly, y)
+
+# 予測値を求める
+y_pred = model.predict(X_poly)
+
+# 自作データの可視化
+plt.scatter(x, y)
+
+# 多項式回帰によって求めた曲線の可視化
+plt.plot(x, y_pred, color="red")
+
+plt.show()
+```
+
+### 訓練データとテストデータを分割する場合
+- 訓練データとテストデータを分割する場合，それぞれに対して特徴量の変換を行う必要がある
+  - 訓練データの場合，``fit_transform()`` を使用する
+  - テストデータの場合，``transform()`` を使用する
+
+```python
+X_train_poly = poly.fit_transform(X_train)
+X_test_poly = poly.transform(X_test)
+```
+
+#### まとめ
+```python
+# サンプル5: 多項式回帰モデルの学習および評価
+
+import numpy as np
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import PolynomialFeatures
+from sklearn.linear_model import LinearRegression
+from sklearn.metrics import mean_squared_error
+
+# 多項式回帰用の自作データの作成
+rng = np.random.default_rng(3)
+x = np.linspace(-3, 3, 100)
+noise = rng.normal(0, 1, 100)
+y = x**2 + noise
+
+# 1次元配列を2次元配列に変換する
+X = x.reshape(-1, 1)
+
+# テストデータが25%になるように分割する
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.25, random_state=0
+)
+
+# 2次式に対応する特徴量の作成
+poly = PolynomialFeatures(degree=2, include_bias=False)
+
+# 訓練データとテストデータの変換
+X_train_poly = poly.fit_transform(X_train)
+X_test_poly = poly.transform(X_test)
+
+# 線形回帰モデルの作成および学習
+model = LinearRegression()
+model.fit(X_train_poly, y_train)
+
+# テストデータを使用して予測する
+y_pred = model.predict(X_test_poly)
+
+# 平均二乗誤差の出力
+print(mean_squared_error(y_test, y_pred))
+```
+
+3. 決定木
+- 与えられたデータに基づいて，「はい（Yes）」，「いいえ（No）」で答えることができる条件を自動的に求め，条件分岐を繰り返すことで分類や回帰を行う教師あり学習の方法
+- 条件分岐を繰り返す様子が木の枝分かれに似ていることから，決定木とよばれる
+- Pythonの if 文による条件分岐と似た考え方である
+  - if 文の場合，プログラムの作成者が条件を決定する
+  - 決定木の場合，訓練データに基づいてコンピュータが条件を決定する
+- 学習後のモデルを可視化することで，どのような条件に基づいて分類されたかを確認することができる
+
+- 例えば，気温と降水確率から，アイスクリームが売れるかどうかを予測する場合，以下のような条件分岐が考えられる
+    
