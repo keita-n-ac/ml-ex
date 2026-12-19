@@ -146,10 +146,12 @@ print(mean_squared_error(y_test, y_pred))
 - 今回は ``numpy`` を使用して，2次式に基づいた自作データを作成する
 - ``np.linspace()`` を使用することで，指定した範囲内に等間隔に並んだ数値を作成することができる
 ```python
+import numpy as np
 変数 = np.linspace(開始値, 終了値, データ数)
 ```
 - 例えば，以下のように記述する
 ```
+import numpy as np
 x = np.linspace(0, 10, 6)
 ```
 - 変数``x`` には以下の6個の数値が代入される
