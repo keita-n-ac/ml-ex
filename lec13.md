@@ -231,3 +231,18 @@ poly = PolynomialFeatures(degree=2, include_bias=False)
 - ``include_bias=False`` は，すべての値が1となる定数項用の列を追加しないことを意味する
   - 今回は ``LinearRegression`` で切片を求めるため，``False`` とする
 
+- ``fit_transform()``を使用することで，指定した次数に対応する特徴量データを作成することができる
+```python
+X_poly = poly.fit_transform(X)
+```
+
+- 例えば，元の特徴量が以下のような場合
+| $`x`$ |
+|---|
+| 1 |
+| 2 |
+| 3 |
+| 4 |
+| 5 |
+
+
