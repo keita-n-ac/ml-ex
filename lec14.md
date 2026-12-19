@@ -250,3 +250,136 @@ disp.plot(cmap="Blues")
 
 plt.show()
 ```
+
+- 可視化された混同行列において，以下の英語が表示される
+  - True label は実際のクラス（縦軸）
+  - Predicted label は予測されたクラス（横軸）
+
+### 混同行列を使用した分類モデルの評価方法
+- 混同行列から得られる4つの値（TP，TN，FP，FN）を使用することで，様々な評価指標を求めることができる
+- 今回は以下の4つの評価指標について説明する
+  - 正答率（Accuracy）
+  - 適合率（Precision）
+  - 再現率（Recall）
+  - F値（F1-score）
+- 以下の混同行列を使用して，それぞれの評価指標を求める
+
+| 実際のクラス＼予測クラス | 通常メール（0） | 迷惑メール（1） |
+|---|---|---|
+| 通常メール（0） | TN = 45 | FP = 5 |
+| 迷惑メール（1） | FN = 10 | TP = 40 |
+
+- 正答率（Accuracy）
+  - 全データのうち，正しく分類することができたデータの割合
+  - 0以上1以下の値をとり，1に近いほど正しく分類できたデータの割合が大きい
+  - $`Accuracy=\frac{TP+TN}{TP+TN+FP+FN}`$
+  - 今回の場合: $`Accuracy=\frac{40+45}{40+45+5+10} =\frac{85}{100}=0.85`$
+    - 100件の電子メールのうち，85件を正しく分類することができたため，正答率は85%となる
+
+```python
+from sklearn.metrics import accuracy_score
+print(accuracy_score(y_test, y_pred))
+```
+
+- 適合率（Precision）
+  - 陽性と予測したデータのうち，実際に陽性であったデータの割合
+  - 今回の場合，迷惑メールと予測した電子メールのうち，実際に迷惑メールであった割合を表す
+  - $`Precision=\frac{TP}{TP+FP}`$
+  - 今回の場合: $`Precision=\frac{40}{40+5} =\frac{40}{45}\fallingdotseq0.889`$
+    - 迷惑メールと予測した45件のうち，40件が実際に迷惑メールであったため，適合率は約88.9%となる
+    - 適合率が高いほど，迷惑メールと予測した電子メールの中に，通常メールが含まれる割合が小さくなる
+
+```python
+from sklearn.metrics import precision_score
+print(precision_score(y_test, y_pred))
+```
+
+- 再現率（Recall）
+  - 実際に陽性であるデータのうち，陽性と正しく予測することができたデータの割合
+  - 今回の場合，実際に存在する迷惑メールのうち，迷惑メールとして検出することができた割合を表す
+  - $`Recall=\frac{TP}{TP+FN}`$
+  - 今回の場合: $`Recall=\frac{40}{40+10}=\frac{40}{50}=0.8`$
+    - 実際に存在する50件の迷惑メールのうち，40件を検出することができたため，再現率は80%となる
+    - 再現率が高いほど，迷惑メールを見逃す割合が小さくなる
+```python
+from sklearn.metrics import recall_score
+print(recall_score(y_test, y_pred))
+```
+
+- F値（F1-score）
+  - 適合率と再現率の調和平均を求めた評価指標
+  - 適合率と再現率の両方を考慮して，分類モデルの性能を評価する場合に使用する
+  - 適合率と再現率の両方が高い場合，F値も高くなる
+  - 適合率と再現率のいずれか一方が極端に低い場合，F値も低くなる
+  - $` F1=\frac{2\times Precision\times Recall}{Precision+Recall}`$
+  - TP，FP，FNを使用して，以下のように求めることもできる
+    - $`F1=\frac{2TP}{2TP+FP+FN}`$
+  - 今回の場合: F1=\frac{2\times40}{2\times40+5+10} =\frac{80}{95}\fallingdotseq0.842`$
+  - 今回の分類モデルのF値は約0.842となる
+
+```python
+from sklearn.metrics import f1_score
+print(f1_score(y_test, y_pred))
+```
+
+### scikit-learnを使用した各評価指標の算出
+```python
+# ここまでのまとめ（決定木＋混同行列）
+
+from sklearn.datasets import make_moons
+from sklearn.model_selection import train_test_split
+from sklearn.tree import DecisionTreeClassifier
+from sklearn.metrics import confusion_matrix
+from sklearn.metrics import accuracy_score
+from sklearn.metrics import precision_score
+from sklearn.metrics import recall_score
+from sklearn.metrics import f1_score
+
+# 三日月分布の自作データの作成
+X, y = make_moons(
+    random_state=3,
+    noise=0.25,
+    n_samples=400,
+)
+
+# テストデータが25%になるように分割する
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.25, random_state=0
+)
+
+# 決定木モデルの作成
+model = DecisionTreeClassifier(
+    max_depth=3,
+    random_state=0,
+)
+
+# 訓練データを使用して学習する
+model.fit(X_train, y_train)
+
+# テストデータを使用して予測する
+y_pred = model.predict(X_test)
+
+# 混同行列の出力
+print(confusion_matrix(y_test, y_pred))
+
+# 正答率の出力
+print(accuracy_score(y_test, y_pred))
+
+# 適合率の出力
+print(precision_score(y_test, y_pred))
+
+# 再現率の出力
+print(recall_score(y_test, y_pred))
+
+# F値の出力
+print(f1_score(y_test, y_pred))
+```
+
+### 各評価指標のまとめ
+
+| 評価指標 | 評価する内容 | 使用する関数 |
+|---|---|---|
+| 正答率（Accuracy） | 全体のうち，どの程度正しく分類できたか | ``accuracy_score()`` |
+| 適合率（Precision） | 陽性と予測したデータのうち，どの程度正しかったか | ``precision_score()`` |
+| 再現率（Recall） | 実際に陽性であるデータを，どの程度検出できたか | ``recall_score()`` |
+| F値（F1-score） | 適合率と再現率の両方がどの程度高いか | ``f1_score()`` |
