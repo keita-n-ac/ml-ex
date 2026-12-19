@@ -141,3 +141,112 @@ cm = confusion_matrix(y_test, y_pred)
 # 混同行列の出力
 print(cm)
 ```
+
+### 混同行列から各データ数を取得する方法
+- 混同行列は表データとして格納されているため，行番号と列番号を指定することで，それぞれのデータ数を取得することができる
+- 例えば，以下の混同行列が得られた場合
+```python
+[[45  5]
+ [10 40]]
+```
+
+- 行番号および列番号は0から始まるため，以下のように指定する
+| 分類結果 | 記述方法 | 取得される値 |
+|---|---|---|
+| 真陰性（TN） | ``cm[0, 0]`` | 45 |
+| 偽陽性（FP） | ``cm[0, 1]`` | 5 |
+| 偽陰性（FN） | ``cm[1, 0]`` | 10 |
+| 真陽性（TP） | ``cm[1, 1]`` | 40 |
+
+```python
+# 真陰性のデータ数
+TN = cm[0, 0]
+
+# 偽陽性のデータ数
+FP = cm[0, 1]
+
+# 偽陰性のデータ数
+FN = cm[1, 0]
+
+# 真陽性のデータ数
+TP = cm[1, 1]
+```
+
+### 混同行列の可視化
+- ``ConfusionMatrixDisplay`` を使用することで，混同行列を可視化することができる
+```python
+from sklearn.metrics import ConfusionMatrixDisplay
+```
+
+- 以下のように記述することで，混同行列を可視化するためのオブジェクトを作成することができる
+```python
+disp = ConfusionMatrixDisplay(
+    confusion_matrix=cm,
+    display_labels=["0", "1"],
+)
+```
+
+- ``confusion_matrix`` は作成した混同行列を指定する
+- ``display_labels`` はそれぞれのクラスの名称を指定する
+- 以下のように記述することで，混同行列を可視化することができる
+
+```python
+disp.plot(cmap="Blues")
+plt.show()
+```
+
+- ``cmap`` はデータ数に応じて使用する色の種類を指定する
+  - ``"Blues"`` の場合，青色の濃淡で表示する
+  - ``"Reds"`` の場合，赤色の濃淡で表示する
+  - ``"Greens"`` の場合，緑色の濃淡で表示する
+- ``"Blues"`` などを使用した場合，データ数が多いほど色が濃くなる
+
+### ここまでのまとめ
+```python
+# サンプル10: 混同行列の可視化
+
+from sklearn.datasets import make_moons
+from sklearn.model_selection import train_test_split
+from sklearn.tree import DecisionTreeClassifier
+from sklearn.metrics import confusion_matrix
+from sklearn.metrics import ConfusionMatrixDisplay
+import matplotlib.pyplot as plt
+
+# 三日月分布の自作データの作成
+X, y = make_moons(
+    random_state=3,
+    noise=0.25,
+    n_samples=400,
+)
+
+# テストデータが25%になるように分割する
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.25, random_state=0
+)
+
+# 決定木モデルの作成
+model = DecisionTreeClassifier(
+    max_depth=3,
+    random_state=0,
+)
+
+# 訓練データを使用して学習する
+model.fit(X_train, y_train)
+
+# テストデータを使用して予測する
+y_pred = model.predict(X_test)
+
+# 混同行列の作成
+cm = confusion_matrix(y_test, y_pred)
+
+# 混同行列を可視化するためのオブジェクトの作成
+disp = ConfusionMatrixDisplay(
+    confusion_matrix=cm,
+    display_labels=["0", "1"],
+)
+
+# 混同行列の可視化
+disp.plot(cmap="Blues")
+
+plt.show()
+```
