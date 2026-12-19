@@ -369,3 +369,174 @@ print(mean_squared_error(y_test, y_pred))
 
 - 例えば，気温と降水確率から，アイスクリームが売れるかどうかを予測する場合，以下のような条件分岐が考えられる
     
+<img src="tree-ex.png" alt="決定木の例" width="600">
+
+- 気温が20℃の場合，「売れにくい」と予測する
+- 気温が30℃，降水確率が20%の場合，「売れやすい」と予測する
+- 気温が30℃，降水確率が80%の場合，「売れにくい」と予測する
+- 決定木では，どの特徴量を使用するか，どの値を条件分岐の基準とするかを訓練データから自動的に求める
+
+- 決定木の深さ
+  - 決定木において，最初の条件分岐から予測結果に到達するまでに通る枝の数を「深さ」とよぶ
+  - 決定木の最大の深さを指定することで，条件分岐の回数を制限することができる
+
+| 最大の深さ | 条件分岐の最大回数 | 末端の最大個数 |
+|---|---|---|
+| 1 | 1回 | 2個 |
+| 2 | 2回 | 4個 |
+| 3 | 3回 | 8個 |
+| 4 | 4回 | 16個 |
+| 5 | 5回 | 32個 |
+
+- 決定木を深くすることで，より複雑な条件分岐を作成することができる
+- 決定木を深くしすぎると，過学習が発生する場合がある
+
+### 決定木用の自作データの作成
+- 今回は，これまでに使用した三日月分布の自作データを使用する
+
+```python
+# サンプル6: 三日月分布の自作データの作成
+
+from sklearn.datasets import make_moons
+import matplotlib.pyplot as plt
+
+# 三日月分布の自作データの作成
+X, y = make_moons(
+    random_state=3,  # シードを3
+    noise=0.15,      # ノイズの度合いを0.15
+    n_samples=200,   # データ数を200
+)
+
+# 自作データの可視化
+plt.scatter(X[:, 0], X[:, 1], c=y)
+plt.show()
+```
+
+### 決定木モデルの作成
+- 決定木を使用して分類を行う場合，``DecisionTreeClassifier`` を使用する
+```python
+from sklearn.tree import DecisionTreeClassifier
+```
+
+- 以下のように記述することで，決定木モデルを作成することができる
+```python
+model = DecisionTreeClassifier(
+    max_depth=3,
+    random_state=0,
+)
+```
+
+- ``max_depth`` は決定木の最大の深さを指定する
+  - ``max_depth=1`` の場合，最大1回の条件分岐を行う
+  - ``max_depth=3`` の場合，最大3回の条件分岐を行う
+  - ``max_depth=None`` の場合，深さの上限を指定しない
+- ``random_state`` は乱数のシードを指定する
+
+### まとめ
+```python
+# サンプル7: 決定木モデルの学習および予測
+
+from sklearn.datasets import make_moons
+from sklearn.model_selection import train_test_split
+from sklearn.tree import DecisionTreeClassifier
+from sklearn.metrics import accuracy_score
+
+# 三日月分布の自作データの作成
+X, y = make_moons(
+    random_state=3,
+    noise=0.15,
+    n_samples=200,
+)
+
+# テストデータが25%になるように分割する
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.25, random_state=0
+)
+
+# 決定木モデルの作成
+model = DecisionTreeClassifier(
+    max_depth=3,
+    random_state=0,
+)
+
+# 訓練データを使用して学習する
+model.fit(X_train, y_train)
+
+# テストデータを使用して予測する
+y_pred = model.predict(X_test)
+
+# 正答率の出力
+print(accuracy_score(y_test, y_pred))
+```
+
+### 決定木の可視化
+- ``plot_tree`` を使用することで，学習後の決定木モデルを可視化することができる
+
+```python
+from sklearn.tree import plot_tree
+```
+
+- 以下のように記述することで，決定木を可視化することができる
+```python
+plot_tree(
+    model,
+    feature_names=["x1", "x2"],
+    class_names=["0", "1"],
+    filled=True,
+    impurity=False,
+)
+```
+- ``model`` は学習後の決定木モデルを指定する
+- ``feature_names`` は特徴量の名称を指定する
+- ``class_names`` は分類するクラスの名称を指定する
+- ``filled`` は決定木に色を付けるかどうかを指定する
+  - ``True`` の場合，色を付ける
+  - ``False`` の場合，色を付けない
+- ``impurity`` はデータの混ざり具合を表す指標（不純度）を表示するかどうかを指定する
+  - ``True`` の場合，表示する
+  - ``False`` の場合，表示しない
+
+```python
+# サンプル8: 決定木の可視化
+
+from sklearn.datasets import make_moons
+from sklearn.model_selection import train_test_split
+from sklearn.tree import DecisionTreeClassifier
+from sklearn.tree import plot_tree
+import matplotlib.pyplot as plt
+
+# 三日月分布の自作データの作成
+X, y = make_moons(
+    random_state=3,
+    noise=0.15,
+    n_samples=200,
+)
+
+# テストデータが25%になるように分割する
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.25, random_state=0
+)
+
+# 決定木モデルの作成
+model = DecisionTreeClassifier(
+    max_depth=3,
+    random_state=0,
+)
+
+# 訓練データを使用して学習する
+model.fit(X_train, y_train)
+
+# 図の大きさを指定する
+plt.figure(figsize=(15, 8))
+
+# 決定木の可視化
+plot_tree(
+    model,
+    feature_names=["x1", "x2"],
+    class_names=["0", "1"],
+    filled=True,
+    impurity=False,
+)
+
+plt.show()
+```
